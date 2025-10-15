@@ -1,0 +1,146 @@
+# Helmfile para orquestación de aplicaciones en Kubernetes
+# Uso: helmfile -e <environment> apply
+
+repositories:
+  - name: prometheus-community
+    url: https://prometheus-community.github.io/helm-charts
+  - name: grafana
+    url: https://charts.bitnami.com/bitnami
+  - name: jenkins
+    url: https://charts.jenkins.io
+  - name: ingress-nginx
+    url: https://kubernetes.github.io/ingress-nginx
+  - name: bitnami
+    url: https://charts.bitnami.com/bitnami
+  - name: keda
+    url: https://kedacore.github.io/charts
+
+environments:
+  development:
+    values:
+      - "./config/development/values.yaml"
+  staging:
+    values:
+      - "./config/staging/values.yaml"
+  production:
+    values:
+      - "./config/production/values.yaml"
+
+# Preparación inicial (hooks que se ejecutan una vez)
+# hooks:
+#   - name: "Create Monitoring Namespace"
+#     events: ["prepare"]
+#     command: "kubectl"
+#     args: ["create", "namespace", "monitoring", "--dry-run=client", "-o", "yaml"]
+#   
+#   - name: "Create Tools Namespace"
+#     events: ["prepare"]
+#     command: "kubectl"
+#     args: ["create", "namespace", "tools", "--dry-run=client", "-o", "yaml"]
+
+# Configuración global
+helmDefaults:
+  wait: true
+  timeout: 300
+  createNamespace: true
+  atomic: true
+
+# Releases de aplicaciones
+releases:
+  # 1. Ingress Controller (requerido para acceso externo)
+  - name: ingress-nginx
+    namespace: ingress-nginx
+    chart: ingress-nginx/ingress-nginx
+    version: "4.8.3"
+    values:
+      - "./config/{{ .Environment.Name }}/ingress-nginx-values.yaml"
+
+  # 2. Prometheus (monitoreo)
+  - name: prometheus
+    namespace: monitoring
+    chart: prometheus-community/kube-prometheus-stack
+    version: "55.5.0"
+    values:
+      - "./config/{{ .Environment.Name }}/prometheus-values.yaml"
+    needs:
+      - "ingress-nginx"
+
+  # 3. Grafana (visualización)
+  - name: grafana
+    namespace: monitoring
+    chart: grafana/grafana
+    version: "7.0.19"
+    values:
+      - "./config/{{ .Environment.Name }}/grafana-values.yaml"
+    needs:
+      - "prometheus"
+
+  # 4. Jenkins (CI/CD)
+  - name: jenkins
+    namespace: tools
+    chart: jenkins/jenkins
+    version: "5.3.4"
+    values:
+      - "./config/{{ .Environment.Name }}/jenkins-values.yaml"
+    needs:
+      - "ingress-nginx"
+
+  # 5. KEDA (autoscaling)
+  - name: keda
+    namespace: keda
+    chart: keda/keda
+    version: "2.12.0"
+    values:
+      - "./config/{{ .Environment.Name }}/keda-values.yaml"
+    needs:
+      - "monitoring/prometheus"
+
+  # 6. Redis (cache y message queue)
+  - name: redis
+    namespace: tools
+    chart: bitnami/redis
+    version: "18.1.5"
+    values:
+      - "./config/{{ .Environment.Name }}/redis-values.yaml"
+    needs:
+      - "ingress-nginx"
+
+  # 7. PostgreSQL (base de datos)
+  - name: postgresql
+    namespace: tools
+    chart: bitnami/postgresql
+    version: "13.2.8"
+    values:
+      - "./config/{{ .Environment.Name }}/postgresql-values.yaml"
+    needs:
+      - "ingress-nginx"
+
+  # 8. Elasticsearch (logging)
+  - name: elasticsearch
+    namespace: tools
+    chart: bitnami/elasticsearch
+    version: "19.6.0"
+    values:
+      - "./config/{{ .Environment.Name }}/elasticsearch-values.yaml"
+    needs:
+      - "ingress-nginx"
+
+  # 9. Kibana (visualización de logs)
+  - name: kibana
+    namespace: tools
+    chart: bitnami/kibana
+    version: "12.2.0"
+    values:
+      - "./config/{{ .Environment.Name }}/kibana-values.yaml"
+    needs:
+      - "elasticsearch"
+
+  # 10. Jaeger (tracing distribuido)
+  - name: jaeger
+    namespace: tools
+    chart: bitnami/jaeger
+    version: "1.0.0"
+    values:
+      - "./config/{{ .Environment.Name }}/jaeger-values.yaml"
+    needs:
+      - "ingress-nginx"

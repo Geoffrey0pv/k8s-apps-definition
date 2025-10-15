@@ -1,0 +1,50 @@
+# Helmfile simplificado para pruebas
+repositories:
+  - name: prometheus-community
+    url: https://prometheus-community.github.io/helm-charts
+  - name: jenkins
+    url: https://charts.jenkins.io
+  - name: ingress-nginx
+    url: https://kubernetes.github.io/ingress-nginx
+  - name: bitnami
+    url: https://charts.bitnami.com/bitnami
+
+environments:
+  development:
+    values:
+      - "./config/development/values.yaml"
+
+helmDefaults:
+  wait: true
+  timeout: 300
+  createNamespace: true
+  atomic: true
+
+releases:
+  # 1. Ingress Controller
+  - name: ingress-nginx
+    namespace: ingress-nginx
+    chart: ingress-nginx/ingress-nginx
+    version: "4.8.3"
+    values:
+      - "./config/development/ingress-nginx-values.yaml"
+
+  # 2. Jenkins
+  - name: jenkins
+    namespace: tools
+    chart: jenkins/jenkins
+    version: "5.3.4"
+    values:
+      - "./config/development/jenkins-values.yaml"
+    needs:
+      - "ingress-nginx"
+
+  # 3. Redis
+  - name: redis
+    namespace: tools
+    chart: bitnami/redis
+    version: "18.1.5"
+    values:
+      - "./config/development/redis-values.yaml"
+    needs:
+      - "ingress-nginx"

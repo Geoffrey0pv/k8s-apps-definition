@@ -1,0 +1,53 @@
+# Configuración de Ingress Controller para desarrollo
+controller:
+  service:
+    type: LoadBalancer
+    annotations:
+      cloud.google.com/load-balancer-type: "External"
+  
+  # Configuración de recursos
+  resources:
+    limits:
+      memory: "1Gi"
+      cpu: "500m"
+    requests:
+      memory: "512Mi"
+      cpu: "250m"
+  
+  # Configuración de replicas
+  replicaCount: 1
+  
+  # Configuración de métricas
+  metrics:
+    enabled: true
+    serviceMonitor:
+      enabled: true
+      namespace: monitoring
+  
+  # Configuración de logs
+  logLevel: "info"
+  
+  # Configuración de configuración personalizada
+  config:
+    # Configuración de rate limiting
+    rate-limit: "100"
+    rate-limit-window: "1m"
+    
+    # Configuración de SSL
+    ssl-protocols: "TLSv1.2 TLSv1.3"
+    
+    # Configuración de timeouts
+    proxy-connect-timeout: "60"
+    proxy-send-timeout: "60"
+    proxy-read-timeout: "60"
+    
+    # Configuración de client body size
+    client-max-body-size: "10m"
+
+# Configuración de métricas
+metrics:
+  enabled: true
+  serviceMonitor:
+    enabled: true
+    namespace: monitoring
+    interval: 30s

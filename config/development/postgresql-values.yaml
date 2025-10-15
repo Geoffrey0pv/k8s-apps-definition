@@ -1,0 +1,70 @@
+# Configuración de PostgreSQL para desarrollo
+# Configuración de recursos
+resources:
+  limits:
+    memory: "1Gi"
+    cpu: "500m"
+  requests:
+    memory: "512Mi"
+    cpu: "250m"
+
+# Configuración de persistencia
+primary:
+  persistence:
+    enabled: true
+    size: "10Gi"
+    storageClassName: "standard"
+  
+  # Configuración de recursos del primary
+  resources:
+    limits:
+      memory: "1Gi"
+      cpu: "500m"
+    requests:
+      memory: "512Mi"
+      cpu: "250m"
+
+# Configuración de autenticación
+auth:
+  postgresPassword: "postgres123"
+  database: "ecommerce_dev"
+  username: "postgres"
+
+# Configuración de service
+service:
+  type: ClusterIP
+  ports:
+    postgresql: 5432
+
+# Configuración de ingress
+ingress:
+  enabled: false
+
+# Configuración de métricas
+metrics:
+  enabled: true
+  serviceMonitor:
+    enabled: true
+    namespace: monitoring
+    interval: 30s
+
+# Configuración de configuración personalizada
+postgresql:
+  postgresqlDatabase: "ecommerce_dev"
+  postgresqlUsername: "postgres"
+  postgresqlPassword: "postgres123"
+  
+  # Configuración de configuración
+  configuration: |
+    max_connections = 100
+    shared_buffers = 128MB
+    effective_cache_size = 256MB
+    maintenance_work_mem = 64MB
+    checkpoint_completion_target = 0.9
+    wal_buffers = 4MB
+    default_statistics_target = 100
+    random_page_cost = 1.1
+    effective_io_concurrency = 200
+    work_mem = 4MB
+    min_wal_size = 1GB
+    max_wal_size = 4GB

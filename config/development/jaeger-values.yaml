@@ -1,0 +1,102 @@
+# Configuración de Jaeger para desarrollo
+# Configuración de recursos
+resources:
+  limits:
+    memory: "1Gi"
+    cpu: "500m"
+  requests:
+    memory: "512Mi"
+    cpu: "250m"
+
+# Configuración de persistencia
+persistence:
+  enabled: true
+  size: "5Gi"
+  storageClassName: "standard"
+
+# Configuración de service
+service:
+  type: ClusterIP
+  ports:
+    http: 16686
+    grpc: 14250
+    thrift: 14268
+
+# Configuración de ingress
+ingress:
+  enabled: true
+  className: "nginx"
+  annotations:
+    nginx.ingress.kubernetes.io/ssl-redirect: "true"
+    nginx.ingress.kubernetes.io/force-ssl-redirect: "true"
+    cert-manager.io/cluster-issuer: "letsencrypt-prod"
+  hosts:
+    - host: "jaeger.dev.ecommerce.local"
+      paths:
+        - path: "/"
+          pathType: "Prefix"
+  tls:
+    - secretName: "jaeger-tls"
+      hosts:
+        - "jaeger.dev.ecommerce.local"
+
+# Configuración de collector
+collector:
+  resources:
+    limits:
+      memory: "512Mi"
+      cpu: "250m"
+    requests:
+      memory: "256Mi"
+      cpu: "125m"
+
+# Configuración de query
+query:
+  resources:
+    limits:
+      memory: "512Mi"
+      cpu: "250m"
+    requests:
+      memory: "256Mi"
+      cpu: "125m"
+
+# Configuración de agent
+agent:
+  resources:
+    limits:
+      memory: "256Mi"
+      cpu: "125m"
+    requests:
+      memory: "128Mi"
+      cpu: "62m"
+
+# Configuración de storage
+storage:
+  type: "memory"
+  options:
+    memory:
+      max-traces: 10000
+
+# Configuración de configuración personalizada
+config:
+  collector:
+    zipkin:
+      http-port: 9411
+    jaeger:
+      thrift-http-port: 14268
+      grpc-port: 14250
+      thrift-port: 14267
+      sampling:
+        strategies:
+          - type: "probabilistic"
+            param: 0.1
+  query:
+    port: 16686
+    base-path: "/"
+  agent:
+    zipkin:
+      http-port: 9411
+    jaeger:
+      thrift-http-port: 14268
+      grpc-port: 14250
+      thrift-port: 14267

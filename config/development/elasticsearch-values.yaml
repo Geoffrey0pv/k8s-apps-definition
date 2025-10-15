@@ -1,0 +1,91 @@
+# Configuración de Elasticsearch para desarrollo
+# Configuración de recursos
+resources:
+  limits:
+    memory: "2Gi"
+    cpu: "1000m"
+  requests:
+    memory: "1Gi"
+    cpu: "500m"
+
+# Configuración de master
+master:
+  replicaCount: 1
+  
+  # Configuración de recursos del master
+  resources:
+    limits:
+      memory: "1Gi"
+      cpu: "500m"
+    requests:
+      memory: "512Mi"
+      cpu: "250m"
+  
+  # Configuración de persistencia
+  persistence:
+    enabled: true
+    size: "10Gi"
+    storageClassName: "standard"
+
+# Configuración de data
+data:
+  replicaCount: 1
+  
+  # Configuración de recursos de data
+  resources:
+    limits:
+      memory: "1Gi"
+      cpu: "500m"
+    requests:
+      memory: "512Mi"
+      cpu: "250m"
+  
+  # Configuración de persistencia
+  persistence:
+    enabled: true
+    size: "20Gi"
+    storageClassName: "standard"
+
+# Configuración de coordinador
+coordinator:
+  replicaCount: 1
+  
+  # Configuración de recursos del coordinador
+  resources:
+    limits:
+      memory: "512Mi"
+      cpu: "250m"
+    requests:
+      memory: "256Mi"
+      cpu: "125m"
+
+# Configuración de service
+service:
+  type: ClusterIP
+  ports:
+    http: 9200
+    transport: 9300
+
+# Configuración de ingress
+ingress:
+  enabled: false
+
+# Configuración de métricas
+metrics:
+  enabled: true
+  serviceMonitor:
+    enabled: true
+    namespace: monitoring
+    interval: 30s
+
+# Configuración de configuración personalizada
+config:
+  cluster.name: "ecommerce-dev"
+  node.name: "elasticsearch"
+  network.host: "0.0.0.0"
+  http.port: 9200
+  transport.port: 9300
+  discovery.type: "single-node"
+  xpack.security.enabled: false
+  xpack.monitoring.enabled: true
+  xpack.monitoring.collection.enabled: true

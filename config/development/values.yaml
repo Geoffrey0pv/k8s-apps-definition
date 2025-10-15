@@ -1,0 +1,81 @@
+# Configuración global para ambiente de desarrollo
+global:
+  environment: development
+  domain: "dev.ecommerce.local"
+  ingress:
+    class: "nginx"
+    annotations:
+      cert-manager.io/cluster-issuer: "letsencrypt-prod"
+      nginx.ingress.kubernetes.io/ssl-redirect: "true"
+      nginx.ingress.kubernetes.io/force-ssl-redirect: "true"
+
+# Configuración de monitoreo
+monitoring:
+  enabled: true
+  retention: "7d"
+  storage: "5Gi"
+
+# Configuración de herramientas
+tools:
+  jenkins:
+    adminPassword: "admin123"
+    memory: "2Gi"
+    cpu: "1000m"
+  
+  grafana:
+    adminPassword: "admin123"
+    memory: "1Gi"
+    cpu: "500m"
+  
+  prometheus:
+    memory: "2Gi"
+    cpu: "1000m"
+
+# Configuración de bases de datos
+databases:
+  postgresql:
+    auth:
+      postgresPassword: "postgres123"
+      database: "ecommerce_dev"
+    primary:
+      persistence:
+        size: "10Gi"
+  
+  redis:
+    auth:
+      enabled: false
+    master:
+      persistence:
+        size: "5Gi"
+
+# Configuración de logging
+logging:
+  elasticsearch:
+    master:
+      persistence:
+        size: "10Gi"
+    data:
+      persistence:
+        size: "20Gi"
+  
+  kibana:
+    memory: "1Gi"
+    cpu: "500m"
+
+# Configuración de tracing
+tracing:
+  jaeger:
+    memory: "1Gi"
+    cpu: "500m"
+    storage:
+      type: "memory"
+      size: "5Gi"
+
+# Configuración de recursos por ambiente
+resources:
+  limits:
+    memory: "4Gi"
+    cpu: "2000m"
+  requests:
+    memory: "2Gi"
+    cpu: "1000m"

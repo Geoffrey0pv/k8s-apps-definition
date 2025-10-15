@@ -1,0 +1,68 @@
+# Configuración de Redis para desarrollo
+# Configuración de recursos
+resources:
+  limits:
+    memory: "512Mi"
+    cpu: "250m"
+  requests:
+    memory: "256Mi"
+    cpu: "125m"
+
+# Configuración de persistencia
+master:
+  persistence:
+    enabled: true
+    size: "5Gi"
+    storageClassName: "standard"
+  
+  # Configuración de recursos del master
+  resources:
+    limits:
+      memory: "512Mi"
+      cpu: "250m"
+    requests:
+      memory: "256Mi"
+      cpu: "125m"
+
+# Configuración de replicas
+replica:
+  replicaCount: 1
+  
+  # Configuración de recursos de las replicas
+  resources:
+    limits:
+      memory: "512Mi"
+      cpu: "250m"
+    requests:
+      memory: "256Mi"
+      cpu: "125m"
+
+# Configuración de autenticación
+auth:
+  enabled: false
+
+# Configuración de service
+service:
+  type: ClusterIP
+  ports:
+    redis: 6379
+
+# Configuración de ingress
+ingress:
+  enabled: false
+
+# Configuración de métricas
+metrics:
+  enabled: true
+  serviceMonitor:
+    enabled: true
+    namespace: monitoring
+    interval: 30s
+
+# Configuración de configuración personalizada
+config:
+  maxmemory: "256mb"
+  maxmemory-policy: "allkeys-lru"
+  save: "900 1 300 10 60 10000"
+  appendonly: "yes"
+  appendfsync: "everysec"

@@ -1,0 +1,108 @@
+# Configuración de Prometheus para desarrollo
+prometheus:
+  prometheusSpec:
+    # Configuración de recursos
+    resources:
+      limits:
+        memory: "2Gi"
+        cpu: "1000m"
+      requests:
+        memory: "1Gi"
+        cpu: "500m"
+    
+    # Configuración de almacenamiento
+    storageSpec:
+      volumeClaimTemplate:
+        spec:
+          storageClassName: "standard"
+          accessModes: ["ReadWriteOnce"]
+          resources:
+            requests:
+              storage: "10Gi"
+    
+    # Configuración de retención
+    retention: "7d"
+    
+    # Configuración de scrape interval
+    scrapeInterval: "30s"
+    evaluationInterval: "30s"
+    
+    # Configuración de reglas
+    ruleSelector:
+      matchLabels:
+        app: kube-prometheus-stack
+        release: prometheus
+    
+    # Configuración de service monitor
+    serviceMonitorSelector:
+      matchLabels:
+        app: kube-prometheus-stack
+        release: prometheus
+
+# Configuración de Grafana
+grafana:
+  enabled: true
+  
+  # Configuración de recursos
+  resources:
+    limits:
+      memory: "1Gi"
+      cpu: "500m"
+    requests:
+      memory: "512Mi"
+      cpu: "250m"
+  
+  # Configuración de persistencia
+  persistence:
+    enabled: true
+    size: "5Gi"
+    storageClassName: "standard"
+  
+  # Configuración de admin
+  adminPassword: "admin123"
+  
+  # Configuración de dashboards
+  defaultDashboardsEnabled: true
+  
+  # Configuración de datasources
+  datasources:
+    datasources.yaml:
+      apiVersion: 1
+      datasources:
+        - name: Prometheus
+          type: prometheus
+          url: http://prometheus-server.monitoring.svc.cluster.local
+          access: proxy
+          isDefault: true
+
+# Configuración de AlertManager
+alertmanager:
+  enabled: true
+  
+  # Configuración de recursos
+  resources:
+    limits:
+      memory: "512Mi"
+      cpu: "250m"
+    requests:
+      memory: "256Mi"
+      cpu: "125m"
+  
+  # Configuración de persistencia
+  persistence:
+    enabled: true
+    size: "2Gi"
+    storageClassName: "standard"
+
+# Configuración de Node Exporter
+nodeExporter:
+  enabled: true
+
+# Configuración de Kube State Metrics
+kubeStateMetrics:
+  enabled: true
+
+# Configuración de Service Monitor
+serviceMonitor:
+  enabled: true
+  namespace: monitoring

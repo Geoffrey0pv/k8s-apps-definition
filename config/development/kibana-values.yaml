@@ -1,0 +1,63 @@
+# Configuración de Kibana para desarrollo
+# Configuración de recursos
+resources:
+  limits:
+    memory: "1Gi"
+    cpu: "500m"
+  requests:
+    memory: "512Mi"
+    cpu: "250m"
+
+# Configuración de persistencia
+persistence:
+  enabled: true
+  size: "5Gi"
+  storageClassName: "standard"
+
+# Configuración de service
+service:
+  type: ClusterIP
+  port: 5601
+  targetPort: 5601
+
+# Configuración de ingress
+ingress:
+  enabled: true
+  className: "nginx"
+  annotations:
+    nginx.ingress.kubernetes.io/ssl-redirect: "true"
+    nginx.ingress.kubernetes.io/force-ssl-redirect: "true"
+    cert-manager.io/cluster-issuer: "letsencrypt-prod"
+  hosts:
+    - host: "kibana.dev.ecommerce.local"
+      paths:
+        - path: "/"
+          pathType: "Prefix"
+  tls:
+    - secretName: "kibana-tls"
+      hosts:
+        - "kibana.dev.ecommerce.local"
+
+# Configuración de configuración personalizada
+config:
+  server.host: "0.0.0.0"
+  server.port: 5601
+  elasticsearch.hosts: ["http://elasticsearch.tools.svc.cluster.local:9200"]
+  elasticsearch.username: "elastic"
+  elasticsearch.password: "changeme"
+  xpack.security.enabled: false
+  xpack.monitoring.enabled: true
+  xpack.monitoring.collection.enabled: true
+  logging.level: "info"
+  logging.appenders:
+    console:
+      type: "console"
+      layout:
+        type: "json"
+  server.name: "kibana-dev"
+  server.maxPayloadBytes: 1048576
+  server.shutdownTimeout: "5s"
+  elasticsearch.requestTimeout: 30000
+  elasticsearch.shardTimeout: 30000
+  elasticsearch.pingTimeout: 3000
+  elasticsearch.startupTimeout: 5000

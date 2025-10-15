@@ -1,0 +1,167 @@
+# Configuración de Jenkins para desarrollo
+# Configuración de recursos
+resources:
+  limits:
+    memory: "2Gi"
+    cpu: "1000m"
+  requests:
+    memory: "1Gi"
+    cpu: "500m"
+
+# Configuración de persistencia
+persistence:
+  enabled: true
+  size: "10Gi"
+  storageClassName: "standard"
+
+# Configuración de service
+service:
+  type: ClusterIP
+  port: 8080
+  targetPort: 8080
+
+# Configuración de ingress
+ingress:
+  enabled: true
+  className: "nginx"
+  annotations:
+    nginx.ingress.kubernetes.io/ssl-redirect: "true"
+    nginx.ingress.kubernetes.io/force-ssl-redirect: "true"
+    cert-manager.io/cluster-issuer: "letsencrypt-prod"
+  hosts:
+    - host: "jenkins.dev.ecommerce.local"
+      paths:
+        - path: "/"
+          pathType: "Prefix"
+  tls:
+    - secretName: "jenkins-tls"
+      hosts:
+        - "jenkins.dev.ecommerce.local"
+
+# Configuración de admin
+adminUser: "admin"
+adminPassword: "admin123"
+
+# Configuración de plugins
+installPlugins:
+  - kubernetes:1.31.2
+  - workflow-aggregator:2.6
+  - git:4.8.3
+  - configuration-as-code:1.55
+  - blueocean:1.25.2
+  - prometheus:2.0.10
+  - grafana:1.0.0
+  - docker-workflow:1.28
+  - pipeline-stage-view:2.19
+  - build-timeout:1.24
+  - credentials-binding:1.27
+  - timestamper:1.13
+  - ws-cleanup:0.41
+  - ant:1.13
+  - gradle:1.36
+  - workflow-job:2.42
+  - pipeline-github-lib:1.0
+  - github-branch-source:2.11.4
+  - pipeline-github:1.0
+  - ssh-slaves:1.32.0
+  - matrix-auth:3.1.2
+  - pam-auth:1.6
+  - ldap:2.7
+  - email-ext:2.83
+  - mailer:408.vd22939d3340a_
+
+# Configuración de JCasC (Jenkins Configuration as Code)
+controller:
+  JCasC:
+    defaultConfig: true
+    configScripts:
+      welcome-message: |
+        jenkins:
+          systemMessage: "Jenkins E-commerce DevOps Environment"
+          numExecutors: 2
+          scmCheckoutRetryCount: 3
+          mode: NORMAL
+          securityRealm: local
+          authorizationStrategy: loggedInUsersCanDoAnything
+          remotingSecurity:
+            enabled: true
+          securityOptions:
+            - disableRememberMe
+          globalNodeProperties:
+            - envVars:
+                env:
+                  - key: "KUBECONFIG"
+                    value: "/var/jenkins_home/.kube/config"
+                  - key: "DOCKER_HOST"
+                    value: "unix:///var/run/docker.sock"
+          clouds:
+            - kubernetes:
+                name: "kubernetes"
+                serverUrl: "https://kubernetes.default"
+                namespace: "tools"
+                jenkinsUrl: "http://jenkins.tools.svc.cluster.local:8080"
+                jenkinsTunnel: "jenkins.tools.svc.cluster.local:50000"
+                containerCapStr: "10"
+                maxRequestsPerHostStr: "32"
+                templates:
+                  - name: "jenkins-slave"
+                    label: "jenkins-slave"
+                    nodeUsageMode: NORMAL
+                    containers:
+                      - name: "jnlp"
+                        image: "jenkins/inbound-agent:4.11-1"
+                        args: "${computer.jnlpmac} ${computer.name}"
+                        resourceRequestCpu: "100m"
+                        resourceRequestMemory: "128Mi"
+                        resourceLimitCpu: "500m"
+                        resourceLimitMemory: "512Mi"
+                      - name: "docker"
+                        image: "docker:20.10.16"
+                        command: "cat"
+                        ttyEnabled: true
+                        resourceRequestCpu: "100m"
+                        resourceRequestMemory: "128Mi"
+                        resourceLimitCpu: "500m"
+                        resourceLimitMemory: "512Mi"
+                        volumeMounts:
+                          - name: "docker-sock"
+                            mountPath: "/var/run/docker.sock"
+                    volumes:
+                      - name: "docker-sock"
+                        hostPath:
+                          path: "/var/run/docker.sock"
+                    yaml: |
+                      apiVersion: v1
+                      kind: Pod
+                      spec:
+                        containers:
+                        - name: docker
+                          image: docker:20.10.16
+                          command: ["cat"]
+                          tty: true
+                          volumeMounts:
+                          - name: docker-sock
+                            mountPath: /var/run/docker.sock
+                        volumes:
+                        - name: docker-sock
+                          hostPath:
+                            path: /var/run/docker.sock
+
+# Configuración de agentes
+agent:
+  enabled: true
+  resources:
+    limits:
+      memory: "1Gi"
+      cpu: "500m"
+    requests:
+      memory: "512Mi"
+      cpu: "250m"
+
+# Configuración de métricas
+metrics:
+  enabled: true
+  serviceMonitor:
+    enabled: true
+    namespace: monitoring
+    interval: 30s

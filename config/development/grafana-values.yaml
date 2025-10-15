@@ -1,0 +1,104 @@
+# Configuración de Grafana para desarrollo
+# Configuración de recursos
+resources:
+  limits:
+    memory: "1Gi"
+    cpu: "500m"
+  requests:
+    memory: "512Mi"
+    cpu: "250m"
+
+# Configuración de persistencia
+persistence:
+  enabled: true
+  size: "5Gi"
+  storageClassName: "standard"
+
+# Configuración de admin
+adminPassword: "admin123"
+
+# Configuración de service
+service:
+  type: ClusterIP
+  port: 80
+  targetPort: 3000
+
+# Configuración de ingress
+ingress:
+  enabled: true
+  className: "nginx"
+  annotations:
+    nginx.ingress.kubernetes.io/ssl-redirect: "true"
+    nginx.ingress.kubernetes.io/force-ssl-redirect: "true"
+    cert-manager.io/cluster-issuer: "letsencrypt-prod"
+  hosts:
+    - host: "grafana.dev.ecommerce.local"
+      paths:
+        - path: "/"
+          pathType: "Prefix"
+  tls:
+    - secretName: "grafana-tls"
+      hosts:
+        - "grafana.dev.ecommerce.local"
+
+# Configuración de dashboards
+dashboardProviders:
+  dashboardproviders.yaml:
+    apiVersion: 1
+    providers:
+      - name: 'default'
+        orgId: 1
+        folder: ''
+        type: file
+        disableDeletion: false
+        editable: true
+        options:
+          path: /var/lib/grafana/dashboards/default
+
+# Configuración de datasources
+datasources:
+  datasources.yaml:
+    apiVersion: 1
+    datasources:
+      - name: Prometheus
+        type: prometheus
+        url: http://prometheus-server.monitoring.svc.cluster.local
+        access: proxy
+        isDefault: true
+        editable: true
+      - name: Jaeger
+        type: jaeger
+        url: http://jaeger-query.tools.svc.cluster.local:16686
+        access: proxy
+        editable: true
+
+# Configuración de plugins
+plugins:
+  - grafana-piechart-panel
+  - grafana-worldmap-panel
+  - grafana-clock-panel
+
+# Configuración de configuración personalizada
+grafana.ini:
+  server:
+    root_url: "https://grafana.dev.ecommerce.local"
+  security:
+    admin_user: "admin"
+    admin_password: "admin123"
+  users:
+    allow_sign_up: false
+    auto_assign_org: true
+    auto_assign_org_role: "Viewer"
+  auth:
+    disable_login_form: false
+    disable_signout_menu: false
+  auth.anonymous:
+    enabled: false
+  log:
+    level: "info"
+  database:
+    type: "sqlite3"
+    path: "/var/lib/grafana/grafana.db"
+  session:
+    provider: "file"
+    provider_config: "/var/lib/grafana/sessions"
